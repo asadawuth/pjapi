@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model user {
+  id           Int            @id @default(autoincrement())
+  firstName    String
+  lastName     String
+  email        String         @unique
+  phone        String
+  password     String         @db.VarChar(255)
+  status       Boolean        @default(true)
+  position     users_role
+  refreshtoken refreshtoken[]
+}
+
+model refreshtoken {
+  id         Int       @id @default(autoincrement())
+  token      String    @unique
+  user_id    Int
+  expires_at DateTime
+  is_revoked Boolean   @default(false)
+  revoked_at DateTime?
+  created_at DateTime  @default(now())
+  user       user      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+}
+
+enum users_role {
+  admin
+  sales
+  marketing
+  analysis
+}
